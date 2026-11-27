@@ -6,6 +6,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const fmt=d=>{d=Math.round(d||0);const h=d/3600|0,m=(d%3600)/60|0,s=d%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 const key=i=>i.id+'/'+i.f;
 const dlUrl=i=>'https://archive.org/download/'+encodeURIComponent(i.id)+'/'+i.f.split('/').map(encodeURIComponent).join('/');
+const corsUrl=i=>'https://archive.org/cors/'+encodeURIComponent(i.id)+'/'+i.f.split('/').map(encodeURIComponent).join('/');
 const pageUrl=i=>'https://archive.org/details/'+encodeURIComponent(i.id);
 const saveLib=()=>localStorage.setItem(LIB,JSON.stringify(lib));
 const licName=i=>i.l==='pd'?'PUBLIC DOMAIN':'CC '+((i.u||'').match(/licenses\/([a-z-]+)/i)||[,''])[1].toUpperCase();
@@ -28,7 +29,7 @@ function drawQ(){const q=$('#queue'),act=queue.filter(x=>x.st!=='done');q.classL
 q.innerHTML=`<b style="color:var(--gold)">Downloads</b> <span class="muted">(one at a time, to keep load on the Archive light)</span>`+act.map(x=>`<div style="margin-top:6px">${esc(x.i.t)} <span class="muted">${x.st}${x.tot?' '+(x.got/1048576).toFixed(0)+'/'+(x.tot/1048576).toFixed(0)+' MB':x.got?' '+(x.got/1048576).toFixed(0)+' MB':''}</span><div class="prog"><i style="width:${x.tot?100*x.got/x.tot:0}%"></i></div></div>`).join('')}
 async function runQ(){if(busy)return;busy=true;const cache=await caches.open(MEDIA);
 while(true){const x=queue.find(q=>q.st==='waiting');if(!x)break;x.st='downloading';drawQ();
-try{const url=dlUrl(x.i),r=await fetch(url,{mode:'cors'});if(!r.ok)throw new Error('HTTP '+r.status);x.tot=+r.headers.get('content-length')||0;
+try{const url=dlUrl(x.i),r=await fetch(corsUrl(x.i),{mode:'cors'});if(!r.ok)throw new Error('HTTP '+r.status);x.tot=+r.headers.get('content-length')||0;
 let last=0;const counter=new TransformStream({transform(ch,ctl){x.got+=ch.byteLength;const t=Date.now();if(t-last>400){last=t;drawQ()}ctl.enqueue(ch)}});
 await cache.put(url,new Response(r.body.pipeThrough(counter),{headers:{'Content-Type':'video/mp4','Content-Length':String(x.tot||x.got)}}));
 lib[x.k]={id:x.i.id,f:x.i.f,t:x.i.t,y:x.i.y,d:x.i.d,l:x.i.l,u:x.i.u||'',ch:x.ch,bytes:x.got,at:Date.now()};saveLib();x.st='done'}
