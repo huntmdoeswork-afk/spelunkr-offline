@@ -1,6 +1,6 @@
 "use strict";
 const MEDIA='spk-media-v1', LIB='spk-lib', PAUSE_MS=4000;
-let CAT=null, view={tab:'channels',ch:null,dlOnly:true}, sel=new Map(), lib=JSON.parse(localStorage.getItem(LIB)||'{}'), queue=[], busy=false;
+let CAT=null, view={tab:'channels',ch:null,dlOnly:false}, sel=new Map(), lib=JSON.parse(localStorage.getItem(LIB)||'{}'), queue=[], busy=false;
 const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=d=>{d=Math.round(d||0);const h=d/3600|0,m=(d%3600)/60|0,s=d%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
@@ -42,7 +42,7 @@ let objUrl=null;async function play(k){const i=lib[k],r=await (await caches.open
 const b=await r.blob();if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));$('#ptitle').textContent=i.t;const v=$('#video');v.src=objUrl;$('#player').classList.remove('hidden');v.play().catch(()=>{})}
 $('#pclose').onclick=()=>{const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player').classList.add('hidden');if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}};
 function renderAbout(){$('#bar').classList.add('hidden');main.innerHTML=`<div class="card"><h3>Support the Archive</h3><p>Every file here comes from the Internet Archive. If you use this, give back.</p><a class="btn gold" style="display:inline-block;text-decoration:none" href="https://archive.org/donate" target="_blank" rel="noopener">Donate to the Internet Archive</a></div>
-<div class="card"><h3>How it works</h3><p class="muted">Channel lineups come from a snapshot of <a href="https://spelunkr.tv" target="_blank" rel="noopener">spelunkr.tv</a>. Only items whose archive.org license field is public domain or Creative Commons can be downloaded. Everything else links out to archive.org to stream. Downloads run one at a time, straight from archive.org to this phone, with a pause between files.</p><p class="muted">Not affiliated with Spelunkr or the Internet Archive. Check each item's archive.org page for license terms. CC "NC" and "ND" items are for personal, non-commercial, unmodified use.</p></div>
+<div class="card"><h3>How it works</h3><p class="muted">Channel lineups come from a snapshot of <a href="https://spelunkr.tv" target="_blank" rel="noopener">spelunkr.tv</a>. Only items whose archive.org license field is public domain or Creative Commons, or that were published in 1930 or earlier (US public domain), can be downloaded. Everything else links out to archive.org to stream. Downloads run one at a time, straight from archive.org to this phone, with a pause between files.</p><p class="muted">Not affiliated with Spelunkr or the Internet Archive. Check each item's archive.org page for license terms. CC "NC" and "ND" items are for personal, non-commercial, unmodified use.</p></div>
 <div class="card"><h3>Install</h3><p class="muted">iPhone: Safari &rarr; Share &rarr; Add to Home Screen. Android: Chrome menu &rarr; Install app. Open it from the home screen so downloads are kept with the app.</p></div>`}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 load();
