@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spelunkr Offline</title>
+<meta name="theme-color" content="#5a0f1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="brand"><span class="logo">SPELUNKR</span><span class="sub">OFFLINE</span></div>
+<nav><button data-tab="channels" class="on">Channels</button><button data-tab="library">Library</button><button data-tab="about">About</button></nav></header>
+<main id="main"></main>
+<div id="bar" class="hidden"><span id="barTxt"></span><button id="dlBtn">Download</button></div>
+<div id="queue" class="hidden"></div>
+<div id="player" class="hidden"><div class="ptop"><span id="ptitle"></span><button id="pclose">Close</button></div><video id="video" controls playsinline></video></div>
+<script src="app.js"></script>
+</body></html>
