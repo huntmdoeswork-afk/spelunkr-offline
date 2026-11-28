@@ -1,4 +1,4 @@
-const SHELL='spk-shell-v4',FILES=['./','index.html','style.css','app.js','catalog.json','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
+const SHELL='spk-shell-v5',FILES=['./','index.html','style.css','app.js','catalog.json','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('spk-shell')&&k!==SHELL).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin)return;
